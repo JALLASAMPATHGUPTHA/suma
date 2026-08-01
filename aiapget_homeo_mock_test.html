@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AIAPGET Homoeopathy — Mock Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#26312c;
+    --parchment:#f4efe4;
+    --bottle:#2f4d43;
+    --bottle-deep:#1c332b;
+    --amber:#b9772e;
+    --amber-light:#e7b877;
+    --sage:#8ba38c;
+    --line:#c9c0aa;
+    --danger:#a4432f;
+    --good:#3c6e4f;
+    --card:#fbf8f0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px;}
+  h1,h2,h3{font-family:'Fraunces', 'Source Serif 4', serif; font-weight:700; margin:0 0 6px;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:8px;
+  }
+  /* ---------- vial signature element ---------- */
+  .vial{
+    width:34px;height:64px;
+    border:2px solid var(--bottle-deep);
+    border-top:none;
+    border-radius:0 0 10px 10px;
+    position:relative;
+    background:#fff;
+    overflow:hidden;
+    flex:none;
+  }
+  .vial::before{
+    content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+    width:14px;height:8px;background:var(--bottle-deep);border-radius:2px 2px 0 0;
+  }
+  .vial-fill{position:absolute;bottom:0;left:0;right:0;background:var(--amber);transition:height .6s ease;}
+  /* ---------- start screen ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:24px;
+    margin-bottom:18px;
+  }
+  .headline{display:flex;align-items:center;gap:18px;margin-bottom:6px;}
+  .weight-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14.5px;}
+  .weight-table th{
+    text-align:left;font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:#6b6152;border-bottom:1px solid var(--line);padding:6px 8px;
+  }
+  .weight-table td{padding:6px 8px;border-bottom:1px solid #e6dfcd;}
+  .bar-cell{width:44%;}
+  .bar-bg{background:#e6dfcd;height:9px;border-radius:5px;overflow:hidden;}
+  .bar-fg{background:var(--bottle);height:100%;border-radius:5px;}
+  .high{color:var(--amber);font-weight:600;}
+  button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+    cursor:pointer; border-radius:3px; border:1px solid var(--bottle-deep);
+    padding:11px 22px; background:var(--bottle); color:#fff; transition:.15s;
+  }
+  button:hover{background:var(--bottle-deep);}
+  button.ghost{background:transparent;color:var(--bottle-deep);}
+  button.ghost:hover{background:#eee3cc;}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  /* ---------- exam screen ---------- */
+  #examScreen{display:none;}
+  .topbar{
+    position:sticky;top:0;background:var(--parchment);z-index:5;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:16px;
+  }
+  .timer{font-family:'IBM Plex Mono';font-size:20px;font-weight:500;color:var(--bottle-deep);}
+  .timer.low{color:var(--danger);}
+  .qmeta{font-family:'IBM Plex Mono';font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);}
+  .qtext{font-size:19px;margin:10px 0 18px;}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:12px 14px;border:1px solid var(--line);border-radius:4px;
+    margin-bottom:9px;cursor:pointer;background:var(--card);transition:.12s;
+  }
+  .opt:hover{border-color:var(--bottle);}
+  .opt.selected{border-color:var(--bottle);background:#eaf0e9;}
+  .opt-letter{font-family:'IBM Plex Mono';font-weight:600;color:var(--amber);flex:none;}
+  .navgrid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:16px 0;
+  }
+  .navbtn{
+    aspect-ratio:1;border:1px solid var(--line);background:var(--card);
+    font-family:'IBM Plex Mono';font-size:11px;border-radius:3px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;color:var(--ink);
+  }
+  .navbtn.answered{background:var(--bottle);color:#fff;border-color:var(--bottle-deep);}
+  .navbtn.current{outline:2px solid var(--amber);outline-offset:1px;}
+  .examfoot{display:flex;justify-content:space-between;margin-top:18px;}
+  /* ---------- results ---------- */
+  #resultsScreen{display:none;}
+  .score-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+  .bignum{font-family:'Fraunces';font-size:52px;font-weight:700;color:var(--bottle-deep);}
+  .weak-tag{
+    display:inline-block;font-family:'IBM Plex Mono';font-size:11px;
+    background:var(--danger);color:#fff;padding:2px 7px;border-radius:3px;margin-left:8px;
+  }
+  .strong-tag{
+    display:inline-block;font-family:'IBM Plex Mono';font-size:11px;
+    background:var(--good);color:#fff;padding:2px 7px;border-radius:3px;margin-left:8px;
+  }
+  .review-item{border-bottom:1px solid #e6dfcd;padding:14px 0;}
+  .review-item .subj{font-family:'IBM Plex Mono';font-size:11px;text-transform:uppercase;color:var(--amber);}
+  .review-opt{padding:6px 10px;border-radius:3px;margin:3px 0;font-size:14.5px;}
+  .review-opt.correct{background:#e2efe4;color:var(--good);font-weight:600;}
+  .review-opt.wrongpick{background:#f6e2dd;color:var(--danger);font-weight:600;}
+  .explain{font-size:14px;color:#5b5346;margin-top:6px;font-style:italic;}
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+  .filterbar button{padding:6px 12px;font-size:11px;}
+  .filterbar button.active{background:var(--amber);border-color:var(--amber);}
+  footer.note{font-family:'IBM Plex Mono';font-size:11px;color:#8c8268;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <div class="eyebrow">AIAPGET · Homoeopathy</div>
+    <div class="headline">
+      <div class="vial"><div class="vial-fill" style="height:55%"></div></div>
+      <div>
+        <h1>Postgraduate Entrance — Mock Test</h1>
+        <div style="color:#5b5346;">60 questions, proportioned to the official 2024 subject‑wise weightage · negative marking active</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:4px;">How this test is built</h3>
+      <p style="margin-top:6px;">AIAPGET Homoeopathy runs 120 MCQs in 120 minutes, +4 for a correct answer and −1 for a wrong one, over 12 fixed subjects. That weightage (from NCH's official 2024 distribution, which has stayed stable in recent cycles) is what actually decides where marks live — <strong>Materia Medica, Organon, Repertory and Practice of Medicine alone are 64 of 120 questions</strong>, so this mock scales every subject down to the same ratio rather than spreading questions evenly. Timer is scaled proportionally: 60 questions → 60 minutes.</p>
+      <table class="weight-table">
+        <tr><th>Subject</th><th>Official /120</th><th style="text-align:right">Weight</th><th></th><th>In this mock /60</th></tr>
+        <tbody id="weightTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Before you start</h3>
+      <ul style="margin-top:6px;padding-left:20px;">
+        <li>Each correct answer: <strong>+4</strong>. Each wrong answer: <strong>−1</strong>. Skipped: 0.</li>
+        <li>You can navigate freely between questions and change answers until you submit.</li>
+        <li>When time runs out or you submit, you'll get a subject‑wise weak‑area report with every explanation.</li>
+      </ul>
+      <div style="margin-top:16px;">
+        <button onclick="startExam()">Begin exam →</button>
+      </div>
+    </div>
+    <footer class="note">Questions are original practice items written to the official NCH syllabus and weightage — not reproductions of any copyrighted past paper.</footer>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="examScreen">
+    <div class="topbar">
+      <div class="qmeta" id="qCounter">Question 1 / 60</div>
+      <div class="timer mono" id="timerDisplay">60:00</div>
+    </div>
+    <div class="qmeta" id="qSubject">SUBJECT</div>
+    <div class="qtext" id="qText">Question text</div>
+    <div id="optionsBox"></div>
+
+    <div class="navgrid" id="navGrid"></div>
+
+    <div class="examfoot">
+      <div>
+        <button class="ghost" onclick="prevQ()">← Prev</button>
+        <button class="ghost" onclick="nextQ()">Next →</button>
+      </div>
+      <button onclick="confirmSubmit()">Submit exam</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen">
+    <div class="eyebrow">Result</div>
+    <h1>Your performance</h1>
+
+    <div class="card score-row" id="scoreCard"></div>
+
+    <div class="card">
+      <h3>Subject‑wise breakdown</h3>
+      <p style="margin-top:0;color:#5b5346;font-size:14.5px;">Subjects below 50% accuracy are flagged weak — these are also the subjects carrying the most marks in the real exam, so they're worth revising first.</p>
+      <table class="weight-table" id="subjectResultsTable"></table>
+    </div>
+
+    <div class="card">
+      <h3>Full review</h3>
+      <div class="filterbar" id="reviewFilters"></div>
+      <div id="reviewList"></div>
+    </div>
+
+    <div style="margin:20px 0;">
+      <button class="ghost" onclick="location.reload()">Retake test</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- SUBJECT WEIGHTAGE (official /120, scaled to /60) ---------------- */
+const subjects = [
+  {name:"Materia Medica", off:16},
+  {name:"Organon of Medicine", off:16},
+  {name:"Repertory", off:16},
+  {name:"Practice of Medicine", off:16},
+  {name:"Homoeopathic Pharmacy", off:12},
+  {name:"Community Medicine", off:9},
+  {name:"Surgery", off:8},
+  {name:"Obstetrics & Gynaecology", off:8},
+  {name:"Anatomy", off:5},
+  {name:"Physiology", off:5},
+  {name:"Pathology", off:5},
+  {name:"Forensic Medicine & Toxicology", off:4},
+];
+
+/* ---------------- QUESTION BANK (60 Qs, proportioned) ---------------- */
+const QB = [
+// ---- Materia Medica (8) ----
+{s:"Materia Medica", q:"Which remedy is classically indicated for a patient who is extremely chilly, anxious, restless, fastidious, and worse around midnight?", o:["Arsenicum album","Pulsatilla","Sulphur","Lachesis"], a:0, e:"Arsenicum album: great anxiety with restlessness, chilliness, fastidiousness, and characteristic aggravation after midnight (around 1–3 am)."},
+{s:"Materia Medica", q:"A weepy, mild, changeable patient who is thirstless, craves open air and sympathy, and is worse from warm rooms best fits:", o:["Nux vomica","Pulsatilla","Bryonia","Natrum muriaticum"], a:1, e:"Pulsatilla's keynotes are changeability, mildness, thirstlessness, and better in open air/worse in warm rooms."},
+{s:"Materia Medica", q:"'Ailments from grief, silent, brooding, worse from consolation' is the classic picture of:", o:["Ignatia amara","Natrum muriaticum","Aurum metallicum","Staphysagria"], a:1, e:"Natrum muriaticum grieves silently and is markedly aggravated by consolation, unlike Ignatia's more acute, sighing grief."},
+{s:"Materia Medica", q:"Which remedy is known for irritability, chilliness, oversensitivity to all impressions, and ailments from stimulants/overindulgence?", o:["Nux vomica","Phosphorus","Sepia","Causticum"], a:0, e:"Nux vomica is the classic remedy for the irritable, chilly, driven professional with ailments from coffee, alcohol, or overwork."},
+{s:"Materia Medica", q:"A remedy with marked left-sidedness, loquacity, worse after sleep, and jealousy/suspicion in the mental sphere is:", o:["Lachesis","Sepia","Platina","Lycopodium"], a:0, e:"Lachesis: left-sided, loquacious, aggravation after sleep, and intensity in the emotional/mental sphere including jealousy."},
+{s:"Materia Medica", q:"Sulphur in Materia Medica is best characterised as the remedy of:", o:["Suppressed skin eruptions with burning, philosophical/untidy disposition, worse from bathing","Extreme fear of death with sudden violent onset","Craving for salt with introverted grief","Marked right-sided throat complaints with fear of choking"], a:0, e:"Sulphur: the 'king of remedies', untidy philosophical types, burning sensations, skin affections, and aggravation from bathing/heat."},
+{s:"Materia Medica", q:"Which pair is considered complementary remedies in Materia Medica?", o:["Nux vomica and Sulphur","Arsenicum and Lachesis","Belladonna and Calcarea","Phosphorus and Natrum mur"], a:0, e:"Nux vomica and Sulphur are classic complementary remedies, often following each other well in chronic case management."},
+{s:"Materia Medica", q:"Phosphorus is well known for which combination of features?", o:["Craves cold drinks, sympathetic and open, fears being alone, bleeds easily","Thirstless, tearful, craves company but not sympathy","Extremely reserved, worse from consolation, craves solitude","Anxious about health, fixed ideas, worse from exertion"], a:0, e:"Phosphorus: sympathetic, open, sociable, fears being alone, craves cold food/drink, and has a haemorrhagic tendency."},
+
+// ---- Organon of Medicine (8) ----
+{s:"Organon of Medicine", q:"The fundamental law of cure stated by Hahnemann, 'Similia Similibus Curentur', means:", o:["Opposites cure opposites","Likes are cured by likes","Treat the disease name, not the patient","Small doses of any drug cure any disease"], a:1, e:"'Similia similibus curentur' — let likes be cured by likes — is the central homoeopathic law of cure."},
+{s:"Organon of Medicine", q:"According to Hahnemann, the single highest ideal of cure is:", o:["Rapid, gentle and permanent restoration of health by the easiest and most reliable method","Suppression of symptoms as quickly as possible","Removal of the diagnosed pathological lesion only","Prescribing on named disease categories"], a:0, e:"Aphorism 2 of the Organon: the physician's highest and only calling is to restore health rapidly, gently and permanently."},
+{s:"Organon of Medicine", q:"In the Organon, the 'vital force' when deranged by disease is said to:", o:["Remain completely unaffected","Express itself only through pathological lesions","Make its presence known only through changes in health perceptible to the senses (symptoms)","Only act during acute diseases, not chronic"], a:2, e:"Disease is the deranged vital force expressing itself through the totality of symptoms perceptible to the senses/physician."},
+{s:"Organon of Medicine", q:"Hering's Law of Cure states that true healing proceeds:", o:["From below upward, from within outward, and in reverse order of symptom appearance","From outside to inside regardless of order","Randomly, with no discernible pattern","From the most recent organ affected to the oldest, ignoring direction"], a:0, e:"Hering's Law: cure moves from above downward reversed (i.e., below upward), from within outward, and symptoms disappear in reverse chronological order."},
+{s:"Organon of Medicine", q:"Which of the following is one of Hahnemann's three original miasms?", o:["Psora","Tuberculinism","Cancer miasm","Ringworm miasm"], a:0, e:"Hahnemann described three miasms: Psora, Syphilis, and Sycosis. Psora is considered the fundamental/mother miasm."},
+{s:"Organon of Medicine", q:"'Posology' in homoeopathy chiefly deals with:", o:["Classification of diseases","Dose, potency selection, and repetition of medicine","Preparation of nosodes only","Case-taking technique"], a:1, e:"Posology is the study of dosage — potency selection, dose size, and how/when a remedy should be repeated."},
+{s:"Organon of Medicine", q:"In case-taking as per the Organon, the physician gives the greatest value to which class of symptoms for individualisation?", o:["Common symptoms shared by most patients with the disease","Peculiar, characteristic and uncommon symptoms of the patient","Only laboratory/pathological findings","Symptoms reported by family members only"], a:1, e:"Aphorism 153 stresses that striking, singular, uncommon and peculiar (characteristic) symptoms guide remedy selection."},
+{s:"Organon of Medicine", q:"The concept that a person's individual capacity to be affected by morbific/medicinal influences is called:", o:["Susceptibility","Idiosyncrasy only","Diathesis","Predisposition exclusively"], a:0, e:"Susceptibility is the vital force's capacity to be affected by disease-producing agents and by medicines — central to Organon philosophy."},
+
+// ---- Repertory (8) ----
+{s:"Repertory", q:"Kent's Repertory arranges its chapters primarily in which order?", o:["Alphabetical order of remedies","Head-to-foot (anatomical) order, with Mind and Generalities placed separately","Random order based on frequency of use","Disease-name order"], a:1, e:"Kent's Repertory follows a head-to-foot schema, with the Mind chapter first and Generalities as the concluding chapter."},
+{s:"Repertory", q:"In Kent's Repertory, the highest grade of a remedy in a rubric is typically printed in:", o:["Italics","Ordinary (plain) type","Bold/black type","Small caps in red only"], a:2, e:"Bold (black) type indicates the highest grade of a remedy's relationship to a rubric in Kent's Repertory, followed by italics, then plain type."},
+{s:"Repertory", q:"The 'Synthesis' repertory, a major modern repertory, was compiled/edited by:", o:["James Tyler Kent","Frederik Schroyens","C.M. Boger","John Henry Clarke"], a:1, e:"Synthesis Repertory was developed and edited by Dr Frederik Schroyens, building on and expanding Kent's original work."},
+{s:"Repertory", q:"Which repertorial method gives special weight to symptoms occurring together that are not causally connected (concomitants)?", o:["Kentian totality method","Concomitant method of repertorisation","Eliminative method only","Card repertory method"], a:1, e:"The concomitant method looks for symptoms occurring simultaneously but unrelated pathologically, which are highly individualising."},
+{s:"Repertory", q:"C.M. Boger's major contribution to repertory work was:", o:["Card Repertory and the 'Boenninghausen's Characteristics and Repertory'","Kent's Repertory itself","Boericke's Materia Medica with Repertory","Clarke's Dictionary of Materia Medica"], a:0, e:"C.M. Boger is known for the Boenninghausen's Characteristics & Repertory and the General Analysis/Card Repertory."},
+{s:"Repertory", q:"A repertorial 'rubric' refers to:", o:["A remedy's proving symptom list only","A heading representing a specific symptom under which indicated remedies are listed","The index of a Materia Medica book","A grading scale for potencies"], a:1, e:"A rubric is a repertory heading for a symptom, under which remedies known to produce/cure that symptom are listed with their grade."},
+{s:"Repertory", q:"Boenninghausen's Repertory is particularly valued for its emphasis on:", o:["Pathological diagnosis","Generalisation of symptoms and modalities across the whole person","Only local/particular symptoms","Nosode indications exclusively"], a:1, e:"Boenninghausen's approach emphasises generalising particular symptoms (location, sensation, modality) to the totality of the person."},
+{s:"Repertory", q:"'Eliminative' repertorisation primarily aims to:", o:["Add as many remedies as possible to the final list","Progressively rule out remedies that do not cover the key characteristic symptoms","Only use the Mind chapter","Avoid using rubrics altogether"], a:1, e:"The eliminative method narrows the remedy list step by step by ruling out those that fail to cover the most characteristic/peculiar symptoms."},
+
+// ---- Practice of Medicine (8) ----
+{s:"Practice of Medicine", q:"A continued fever with rose spots on the abdomen, relative bradycardia, and step-ladder pattern temperature rise is most suggestive of:", o:["Typhoid fever","Malaria","Dengue fever","Chikungunya"], a:0, e:"Typhoid fever classically shows a stepladder fever pattern, relative bradycardia, and rose spots on the trunk/abdomen."},
+{s:"Practice of Medicine", q:"Which of these is a classic homoeopathic remedy for the plethoric, sudden-onset high fever with flushed face, throbbing and hot dry skin (early inflammatory stage)?", o:["Belladonna","Rhus toxicodendron","Bryonia alba","Gelsemium"], a:0, e:"Belladonna suits sudden, violent onset with flushed hot face, throbbing pain, and high fever without much thirst."},
+{s:"Practice of Medicine", q:"Painless, progressive jaundice with a palpable gallbladder in an elderly patient (Courvoisier's sign) most suggests:", o:["Viral hepatitis","Carcinoma of the head of the pancreas","Acute cholecystitis","Haemolytic jaundice"], a:1, e:"Courvoisier's law: a palpable, non-tender gallbladder with painless jaundice suggests malignant obstruction, classically pancreatic head carcinoma."},
+{s:"Practice of Medicine", q:"Bryonia alba is chiefly indicated in complaints marked by:", o:["Restlessness that improves symptoms","Aggravation from any motion, better from absolute rest and pressure","Amelioration from warm applications only","Preference for constant movement"], a:1, e:"Bryonia's hallmark keynote is aggravation from the slightest motion and marked amelioration from rest and firm pressure."},
+{s:"Practice of Medicine", q:"Polyuria, polydipsia, polyphagia with unexplained weight loss is the classic triad of:", o:["Hypothyroidism","Diabetes mellitus","Chronic kidney disease","Addison's disease"], a:1, e:"The 3 P's — polyuria, polydipsia, polyphagia — with weight loss are cardinal features of diabetes mellitus."},
+{s:"Practice of Medicine", q:"Rhus toxicodendron is the classic remedy for complaints characterised by:", o:["Better on first motion after rest, worse on beginning to move and in damp cold weather","Aggravation from any motion whatsoever","Better lying perfectly still","Only useful in skin conditions"], a:0, e:"Rhus tox: stiffness better with continued motion but worse on first starting to move, and aggravated by cold, damp weather."},
+{s:"Practice of Medicine", q:"A patient presenting with paroxysmal fever, chills, and rigors recurring every 48 hours with splenomegaly most likely has:", o:["Plasmodium vivax malaria (tertian)","Typhoid fever","Amoebic liver abscess","Kala-azar"], a:0, e:"P. vivax classically causes tertian malaria with fever spikes roughly every 48 hours (day 1 and day 3), with splenomegaly."},
+{s:"Practice of Medicine", q:"Gelsemium is classically indicated for fevers/complaints with which triad?", o:["Dullness, drowsiness, and trembling weakness, with lack of thirst","Extreme thirst for large quantities of cold water","Restlessness with fear of death","Great irritability with chilliness"], a:0, e:"Gelsemium's keynote triad: dullness, drowsiness, and muscular weakness/trembling, typically without thirst even in fever."},
+
+// ---- Homoeopathic Pharmacy (6) ----
+{s:"Homoeopathic Pharmacy", q:"In the centesimal (C) scale of potentisation, each step of dilution is in the ratio of:", o:["1:10","1:100","1:1000","1:50,000"], a:1, e:"The centesimal scale dilutes in a ratio of 1 part drug to 99 parts diluent (1:100) at each potentising step."},
+{s:"Homoeopathic Pharmacy", q:"Insoluble substances (e.g., minerals like Calcarea carbonica) are first prepared for potentisation by which process?", o:["Succussion only","Trituration with lactose","Direct dilution in alcohol","Maceration in oil"], a:1, e:"Insoluble drug substances are triturated with sugar of milk (lactose) to render them soluble before liquid potentisation."},
+{s:"Homoeopathic Pharmacy", q:"'Succussion' in homoeopathic pharmacy refers to:", o:["Grinding a solid substance with lactose","Vigorous, rhythmic shaking of a liquid potency against a firm surface","Filtering the mother tincture","Distillation of alcohol"], a:1, e:"Succussion is the vigorous shaking of a liquid dilution against an elastic/firm surface between each potentising step."},
+{s:"Homoeopathic Pharmacy", q:"The LM (or Q) potency scale is based on a dilution ratio of:", o:["1:10","1:100","1:1000","1:50,000"], a:3, e:"LM/Q potencies are prepared on a 1:50,000 dilution ratio, introduced by Hahnemann in the 6th edition of the Organon."},
+{s:"Homoeopathic Pharmacy", q:"A 'mother tincture' in homoeopathic pharmacy is:", o:["The first potentised dilution (1x)","The crude alcoholic/hydro-alcoholic extract of the source drug before potentisation begins","A triturated powder form only","A remedy above 200C potency"], a:1, e:"Mother tincture (Ø/MT) is the initial concentrated extract of the drug substance from which all potencies are subsequently derived."},
+{s:"Homoeopathic Pharmacy", q:"Which of the following is a nosode (prepared from a diseased product)?", o:["Psorinum","Sulphur","Natrum muriaticum","Silicea"], a:0, e:"Psorinum is a classic nosode, prepared from morbid material (scabies vesicle discharge), unlike the other purely mineral remedies listed."},
+
+// ---- Community Medicine (5) ----
+{s:"Community Medicine", q:"The proportion of new cases of a disease occurring in a population over a defined time period is called:", o:["Prevalence","Incidence","Attack rate only","Case fatality rate"], a:1, e:"Incidence measures new cases arising over a specified period, whereas prevalence measures all existing cases at a point/period."},
+{s:"Community Medicine", q:"India's national programme for tuberculosis control is currently known as:", o:["NTEP (National Tuberculosis Elimination Programme)","RNTCP only (no renaming)","NACO","NVBDCP"], a:0, e:"The RNTCP was renamed the National Tuberculosis Elimination Programme (NTEP) in 2020, reflecting the goal of TB elimination by 2025."},
+{s:"Community Medicine", q:"'Herd immunity' refers to:", o:["Immunity acquired only through natural infection","Indirect protection of susceptible individuals when a sufficient proportion of the population is immune","A vaccine given only to livestock handlers","Immunity that lasts only a few weeks"], a:1, e:"Herd immunity occurs when enough of a population is immune (via vaccination or infection) that disease spread is markedly reduced, indirectly protecting the unimmunised."},
+{s:"Community Medicine", q:"In India's three-tier rural health system, the first contact point for a community is the:", o:["District Hospital","Community Health Centre (CHC)","Sub-Centre/Health & Wellness Centre","Primary Health Centre (PHC) directly"], a:2, e:"The Sub-Centre (now Health & Wellness Centre) is the most peripheral and first contact point, serving roughly 3,000–5,000 population."},
+{s:"Community Medicine", q:"BCG vaccine under India's Universal Immunisation Programme is given:", o:["At birth or as early as possible","At 6 months of age","At 9 months along with measles","Only to school-age children"], a:0, e:"BCG is given at birth (or as soon as possible thereafter) as part of the Universal Immunisation Programme schedule."},
+
+// ---- Surgery (4) ----
+{s:"Surgery", q:"The 'Rule of Nines' is used clinically to estimate:", o:["Depth of a burn","Percentage of total body surface area affected by burns","Fracture healing time","Severity of a wound infection"], a:1, e:"The Rule of Nines divides the body into areas of roughly 9% (or multiples) each, allowing quick estimation of %TBSA burned."},
+{s:"Surgery", q:"McBurney's point tenderness is a classic clinical sign of:", o:["Acute cholecystitis","Acute appendicitis","Acute pancreatitis","Renal colic"], a:1, e:"McBurney's point, located a third of the way from the anterior superior iliac spine to the umbilicus, is classically tender in acute appendicitis."},
+{s:"Surgery", q:"A fracture in which the bone breaks completely into two or more fragments with the skin intact is called:", o:["Compound (open) fracture","Simple (closed) fracture","Greenstick fracture","Comminuted fracture only"], a:1, e:"A simple/closed fracture is one where the overlying skin remains intact, regardless of the fracture line pattern."},
+{s:"Surgery", q:"The most common type of hernia in the groin region is:", o:["Femoral hernia","Indirect inguinal hernia","Umbilical hernia","Incisional hernia"], a:1, e:"Indirect inguinal hernia, passing through the deep inguinal ring along the spermatic cord/round ligament, is the most common groin hernia overall."},
+
+// ---- Obstetrics & Gynaecology (4) ----
+{s:"Obstetrics & Gynaecology", q:"The first stage of labour is defined as the period from:", o:["Onset of true labour pains to full cervical dilatation","Full dilatation to delivery of the baby","Delivery of baby to delivery of placenta","Onset of pains to rupture of membranes only"], a:0, e:"The first stage of labour spans from the onset of true, regular labour pains to full (10 cm) cervical dilatation."},
+{s:"Obstetrics & Gynaecology", q:"Painless, causeless antepartum haemorrhage in the third trimester is most typical of:", o:["Placenta praevia","Abruptio placentae","Vasa praevia only","Uterine rupture"], a:0, e:"Placenta praevia classically presents with painless, causeless, recurrent bright-red bleeding, unlike the painful bleeding of abruptio placentae."},
+{s:"Obstetrics & Gynaecology", q:"Pre-eclampsia is defined by hypertension after 20 weeks of gestation associated with:", o:["Proteinuria (or other end-organ dysfunction)","Glycosuria only","Anaemia only","Polyhydramnios exclusively"], a:0, e:"Pre-eclampsia is new-onset hypertension after 20 weeks' gestation with significant proteinuria and/or other features of end-organ involvement."},
+{s:"Obstetrics & Gynaecology", q:"The APGAR score assesses a newborn's condition based on Appearance, Pulse, Grimace, Activity, and:", o:["Respiration","Anatomy","Age","Alertness"], a:0, e:"APGAR: Appearance, Pulse, Grimace, Activity, Respiration — scored at 1 and 5 minutes after birth."},
+
+// ---- Anatomy (3) ----
+{s:"Anatomy", q:"How many pairs of cranial nerves are there in the human body?", o:["10","12","31","24"], a:1, e:"There are 12 pairs of cranial nerves (I–XII), arising directly from the brain/brainstem."},
+{s:"Anatomy", q:"The longest and strongest bone in the human body is the:", o:["Humerus","Tibia","Femur","Fibula"], a:2, e:"The femur (thigh bone) is both the longest and strongest bone in the human skeleton."},
+{s:"Anatomy", q:"The human heart normally has how many chambers?", o:["2","3","4","6"], a:2, e:"The heart has four chambers: right and left atria, and right and left ventricles."},
+
+// ---- Physiology (2) ----
+{s:"Physiology", q:"A normal adult resting blood pressure is generally taken as approximately:", o:["90/60 mmHg","120/80 mmHg","150/95 mmHg","180/100 mmHg"], a:1, e:"120/80 mmHg is the commonly cited normal reference blood pressure for a healthy adult at rest."},
+{s:"Physiology", q:"The SA (sino-atrial) node is significant because it is the:", o:["Site of AV valve closure","Natural pacemaker of the heart","Only site of ventricular contraction","Location of the coronary sinus"], a:1, e:"The SA node, located in the right atrium, initiates the normal cardiac impulse and is therefore called the heart's natural pacemaker."},
+
+// ---- Pathology (2) ----
+{s:"Pathology", q:"Which of the following is a classic cardinal sign of acute inflammation?", o:["Pallor","Rubor (redness)","Anaesthesia","Atrophy"], a:1, e:"The classic cardinal signs of acute inflammation are rubor, calor, tumor, dolor, and functio laesa; rubor (redness) is one of them."},
+{s:"Pathology", q:"Microcytic hypochromic anaemia is most characteristically caused by:", o:["Vitamin B12 deficiency","Iron deficiency","Folate deficiency only","Aplastic anaemia"], a:1, e:"Iron deficiency anaemia classically produces small (microcytic), pale (hypochromic) red blood cells due to impaired haemoglobin synthesis."},
+
+// ---- Forensic Medicine & Toxicology (2) ----
+{s:"Forensic Medicine & Toxicology", q:"'Rigor mortis' refers to:", o:["Cooling of the body after death","Post-mortem stiffening of muscles","Pooling of blood in dependent body parts","Decomposition by bacterial action"], a:1, e:"Rigor mortis is the post-mortem stiffening of muscles due to biochemical changes, distinct from livor mortis (blood pooling) and algor mortis (cooling)."},
+{s:"Forensic Medicine & Toxicology", q:"In medico-legal practice, 'livor mortis' (post-mortem lividity) helps primarily to estimate:", o:["Cause of death only","Time since death and whether the body has been moved","The murder weapon used","The victim's blood group"], a:1, e:"Livor mortis (dependent blood pooling causing discolouration) helps estimate the post-mortem interval and can indicate if a body was repositioned after death."},
+];
+
+/* ---------------- SETUP ---------------- */
+let TOTAL_TIME = QB.length * 60; // seconds, 1 min/question to mirror real pacing
+let timeLeft = TOTAL_TIME;
+let current = 0;
+let answers = new Array(QB.length).fill(null);
+let timerInterval = null;
+
+function buildWeightTable(){
+  const totalOff = subjects.reduce((s,x)=>s+x.off,0);
+  const scaled = subjects.map(s=>({...s, mock: Math.round(s.off/totalOff*QB.length)}));
+  // adjust rounding so it sums exactly to QB.length isn't required since QB is fixed; just display counts from QB itself
+  const counts = {};
+  QB.forEach(q=>counts[q.s]=(counts[q.s]||0)+1);
+  const maxOff = Math.max(...subjects.map(s=>s.off));
+  const tbody = document.getElementById('weightTableBody');
+  tbody.innerHTML = subjects.map(s=>{
+    const pct = Math.round(s.off/maxOff*100);
+    const highClass = s.off>=16 ? ' class="high"' : '';
+    return `<tr>
+      <td${highClass}>${s.name}</td>
+      <td>${s.off}</td>
+      <td class="bar-cell"><div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div></td>
+      <td></td>
+      <td class="mono">${counts[s.name]||0}</td>
+    </tr>`;
+  }).join('');
+}
+buildWeightTable();
+
+function startExam(){
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('examScreen').style.display='block';
+  buildNavGrid();
+  renderQuestion();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick(){
+  timeLeft--;
+  if(timeLeft<=0){ clearInterval(timerInterval); submitExam(); return; }
+  const m = Math.floor(timeLeft/60), sec = timeLeft%60;
+  const disp = document.getElementById('timerDisplay');
+  disp.textContent = `${m}:${sec.toString().padStart(2,'0')}`;
+  disp.classList.toggle('low', timeLeft<300);
+}
+
+function buildNavGrid(){
+  const grid = document.getElementById('navGrid');
+  grid.innerHTML = QB.map((_,i)=>`<div class="navbtn" id="nav${i}" onclick="goTo(${i})">${i+1}</div>`).join('');
+}
+
+function renderQuestion(){
+  const q = QB[current];
+  document.getElementById('qCounter').textContent = `Question ${current+1} / ${QB.length}`;
+  document.getElementById('qSubject').textContent = q.s;
+  document.getElementById('qText').textContent = q.q;
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = q.o.map((opt,i)=>`
+    <div class="opt ${answers[current]===i?'selected':''}" onclick="selectOpt(${i})">
+      <span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${opt}</span>
+    </div>`).join('');
+  updateNav();
+}
+
+function selectOpt(i){
+  answers[current]=i;
+  renderQuestion();
+}
+
+function updateNav(){
+  QB.forEach((_,i)=>{
+    const el = document.getElementById('nav'+i);
+    el.classList.toggle('answered', answers[i]!==null);
+    el.classList.toggle('current', i===current);
+  });
+}
+
+function goTo(i){ current=i; renderQuestion(); }
+function nextQ(){ if(current<QB.length-1){current++; renderQuestion();} }
+function prevQ(){ if(current>0){current--; renderQuestion();} }
+
+function confirmSubmit(){
+  const unanswered = answers.filter(a=>a===null).length;
+  const msg = unanswered>0
+    ? `You have ${unanswered} unanswered question(s). Submit anyway?`
+    : `Submit the exam now?`;
+  if(confirm(msg)){
+    clearInterval(timerInterval);
+    submitExam();
+  }
+}
+
+function submitExam(){
+  document.getElementById('examScreen').style.display='none';
+  document.getElementById('resultsScreen').style.display='block';
+  renderResults();
+  window.scrollTo(0,0);
+}
+
+function renderResults(){
+  let correct=0, wrong=0, skipped=0, marks=0;
+  const bySubj = {};
+  subjects.forEach(s=>bySubj[s.name]={attempted:0,correct:0,total:0});
+  QB.forEach((q,i)=>{
+    bySubj[q.s].total++;
+    if(answers[i]===null){ skipped++; }
+    else if(answers[i]===q.a){ correct++; marks+=4; bySubj[q.s].correct++; bySubj[q.s].attempted++; }
+    else{ wrong++; marks-=1; bySubj[q.s].attempted++; }
+  });
+  const maxMarks = QB.length*4;
+  const pct = Math.round((marks/maxMarks)*1000)/10;
+
+  document.getElementById('scoreCard').innerHTML = `
+    <div class="vial"><div class="vial-fill" style="height:${Math.max(pct,0)}%; background:${pct>=50?'var(--good)':'var(--danger)'}"></div></div>
+    <div>
+      <div class="bignum">${marks} <span style="font-size:22px;color:#8c8268;">/ ${maxMarks}</span></div>
+      <div class="mono" style="font-size:13px;">${pct}% score · ✔ ${correct} correct · ✘ ${wrong} wrong · — ${skipped} skipped</div>
+    </div>`;
+
+  const subjRows = subjects.map(s=>{
+    const d = bySubj[s.name];
+    const acc = d.attempted>0 ? Math.round((d.correct/d.attempted)*100) : null;
+    const accDisplay = acc===null ? '—' : acc+'%';
+    let tag = '';
+    if(acc!==null && acc<50) tag = '<span class="weak-tag">WEAK</span>';
+    else if(acc!==null && acc>=80) tag = '<span class="strong-tag">STRONG</span>';
+    const barPct = acc===null?0:acc;
+    return `<tr>
+      <td>${s.name}${tag}</td>
+      <td class="mono">${d.correct}/${d.total}</td>
+      <td class="bar-cell"><div class="bar-bg"><div class="bar-fg" style="width:${barPct}%; background:${barPct<50?'var(--danger)':'var(--bottle)'}"></div></div></td>
+      <td class="mono" style="text-align:right;">${accDisplay}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('subjectResultsTable').innerHTML =
+    `<tr><th>Subject</th><th>Correct</th><th>Accuracy</th><th></th></tr>` + subjRows;
+
+  // review filters
+  const filterNames = ['All','Weak subjects','Wrong only','Skipped only'];
+  document.getElementById('reviewFilters').innerHTML = filterNames.map((f,i)=>
+    `<button class="${i===0?'active':''}" onclick="filterReview('${f}', this)">${f}</button>`).join('');
+
+  window._bySubj = bySubj;
+  renderReview('All');
+}
+
+function filterReview(f, btn){
+  document.querySelectorAll('#reviewFilters button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReview(f);
+}
+
+function renderReview(filter){
+  const weakSubjects = subjects.filter(s=>{
+    const d = window._bySubj[s.name];
+    return d.attempted>0 && (d.correct/d.attempted)<0.5;
+  }).map(s=>s.name);
+
+  const list = document.getElementById('reviewList');
+  list.innerHTML = QB.map((q,i)=>{
+    const ua = answers[i];
+    const isSkipped = ua===null;
+    const isWrong = !isSkipped && ua!==q.a;
+    if(filter==='Weak subjects' && !weakSubjects.includes(q.s)) return '';
+    if(filter==='Wrong only' && !isWrong) return '';
+    if(filter==='Skipped only' && !isSkipped) return '';
+    const optsHtml = q.o.map((opt,oi)=>{
+      let cls='review-opt';
+      if(oi===q.a) cls+=' correct';
+      else if(oi===ua) cls+=' wrongpick';
+      return `<div class="${cls}">${String.fromCharCode(65+oi)}. ${opt}</div>`;
+    }).join('');
+    return `<div class="review-item">
+      <div class="subj">${q.s} · Q${i+1} ${isSkipped?'· skipped':isWrong?'· incorrect':'· correct'}</div>
+      <div style="margin:6px 0;font-weight:600;">${q.q}</div>
+      ${optsHtml}
+      <div class="explain">${q.e}</div>
+    </div>`;
+  }).join('') || '<p style="color:#8c8268;">Nothing to show for this filter.</p>';
+}
+</script>
+</body>
+</html>
